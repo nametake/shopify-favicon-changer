@@ -1,25 +1,23 @@
-export type IconType =
-  | 'DEFAULT'
-  | 'BLUE'
-  | 'ORANGE'
-  | 'PINK'
-  | 'PURPLE'
-  | 'RED'
-  | 'SKYBLUE'
-  | 'YELLOW';
+// The order here is the order shown in the popup.
+export const iconTypes = [
+  'DEFAULT',
+  'RED',
+  'ORANGE',
+  'YELLOW',
+  'GREEN',
+  'TEAL',
+  'SKYBLUE',
+  'BLUE',
+  'NAVY',
+  'PURPLE',
+  'MAGENTA',
+  'PINK',
+  'BROWN',
+  'GRAY',
+  'BLACK',
+] as const;
 
-export const isIconType = (type: unknown): type is IconType => {
-  switch (type) {
-    case 'DEFAULT':
-    case 'BLUE':
-    case 'ORANGE':
-    case 'PINK':
-    case 'PURPLE':
-    case 'RED':
-    case 'SKYBLUE':
-    case 'YELLOW':
-      return true;
-    default:
-      return false;
-  }
-};
+export type IconType = (typeof iconTypes)[number];
+
+export const isIconType = (type: unknown): type is IconType =>
+  iconTypes.some((iconType) => iconType === type);

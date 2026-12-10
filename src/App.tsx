@@ -1,9 +1,7 @@
-import Select, { SingleValue } from 'react-select';
+import React, { JSX, ReactNode } from 'react';
+import { IconSelect } from '@/IconSelect';
 import { IconType } from '@/types';
-import { Icon } from '@/Icon';
-import { ReactNode } from 'react';
-import { useStore } from '@/store';
-import React from 'react';
+import { useStore } from '@/useStore';
 
 type GridProps = { children: React.ReactNode };
 
@@ -53,34 +51,21 @@ export const InputCell = function InputCell({
   return <div className="col-span-3">{children}</div>;
 };
 
-type Option = { value: IconType; label: ReactNode };
-
-const options: Option[] = [
-  { value: 'DEFAULT', label: <Icon type="DEFAULT" /> },
-  { value: 'BLUE', label: <Icon type="BLUE" /> },
-  { value: 'ORANGE', label: <Icon type="ORANGE" /> },
-  { value: 'PINK', label: <Icon type="PINK" /> },
-  { value: 'PURPLE', label: <Icon type="PURPLE" /> },
-  { value: 'RED', label: <Icon type="RED" /> },
-  { value: 'SKYBLUE', label: <Icon type="SKYBLUE" /> },
-  { value: 'YELLOW', label: <Icon type="YELLOW" /> },
-];
-
 function App() {
   const { store, set } = useStore();
 
-  const onChangePartnerIcon = (option: SingleValue<Option>) => {
-    set((store) => (option ? { ...store, partnerIcon: option.value } : store));
+  if (!store) return null;
+
+  const onChangePartnerIcon = (type: IconType) => {
+    set((store) => ({ ...store, partnerIcon: type }));
   };
 
-  const onChangeDevIcon = (option: SingleValue<Option>) => {
-    set((store) => (option ? { ...store, devIcon: option.value } : store));
+  const onChangeDevIcon = (type: IconType) => {
+    set((store) => ({ ...store, devIcon: type }));
   };
 
-  const onChangeAdminDefaultIcon = (option: SingleValue<Option>) => {
-    set((store) =>
-      option ? { ...store, adminDefaultIcon: option.value } : store,
-    );
+  const onChangeAdminDefaultIcon = (type: IconType) => {
+    set((store) => ({ ...store, adminDefaultIcon: type }));
   };
 
   const onClickAdd = () => {
@@ -104,17 +89,14 @@ function App() {
       }));
     };
 
-  const onChangeStoreIconFn =
-    (index: number) => (option: SingleValue<Option>) => {
-      const { value } = option ?? {};
-      if (!value) return;
-      set((store) => ({
-        ...store,
-        storeIcons: store.storeIcons.map((storeIcon, i) =>
-          i === index ? { ...storeIcon, type: value } : storeIcon,
-        ),
-      }));
-    };
+  const onChangeStoreIconFn = (index: number) => (type: IconType) => {
+    set((store) => ({
+      ...store,
+      storeIcons: store.storeIcons.map((storeIcon, i) =>
+        i === index ? { ...storeIcon, type } : storeIcon,
+      ),
+    }));
+  };
 
   const onClickDeleteFn = (index: number) => () => {
     set((store) => ({
@@ -128,36 +110,39 @@ function App() {
       <Grid>
         <LabelCell>Shopify Partners</LabelCell>
         <SelectCell>
-          <Select
-            value={options.find((o) => o.value === store.partnerIcon)}
-            options={options}
+          <IconSelect
+            label="Shopify Partners"
+            value={store.partnerIcon}
             onChange={onChangePartnerIcon}
           />
         </SelectCell>
         <LabelCell>Shopify Dev</LabelCell>
         <SelectCell>
-          <Select
-            value={options.find((o) => o.value === store.devIcon)}
-            options={options}
+          <IconSelect
+            label="Shopify Dev"
+            value={store.devIcon}
             onChange={onChangeDevIcon}
           />
         </SelectCell>
         <LabelCell>Store Admin Default</LabelCell>
         <SelectCell>
-          <Select
-            value={options.find((o) => o.value === store.adminDefaultIcon)}
-            options={options}
+          <IconSelect
+            label="Store Admin Default"
+            value={store.adminDefaultIcon}
             onChange={onChangeAdminDefaultIcon}
           />
         </SelectCell>
         <SectionCell>
           <div className="text-base">Stores</div>
+          <div className="text-xs text-gray-500">
+            The name in admin.shopify.com/store/<b>name</b>
+          </div>
         </SectionCell>
         {store.storeIcons.map((storeIcon, index) => (
           <React.Fragment key={index}>
             <DeleteButtonCell>
               <button
-                className="bg-rose-50 hover:bg-rose-100 text-black font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+                className="bg-rose-50 hover:bg-rose-100 text-black font-bold py-2 px-4 rounded focus-visible:outline-2"
                 type="button"
                 onClick={onClickDeleteFn(index)}
               >
@@ -166,15 +151,17 @@ function App() {
             </DeleteButtonCell>
             <InputCell>
               <input
-                className="bg-gray-200 appearance-none border-2 border-gray-200 rounded w-full py-2 px-4 text-gray-700 leading-tight focus:outline-none focus:bg-white focus:border-purple-500"
+                className="bg-gray-200 appearance-none border-2 border-gray-200 rounded w-full py-2 px-4 text-gray-700 leading-tight focus:outline-hidden focus:bg-white focus:border-purple-500"
+                placeholder="name"
+                aria-label="Store name"
                 value={storeIcon.name}
                 onChange={onChangeStoreNameFn(index)}
               />
             </InputCell>
             <SelectCell>
-              <Select
-                value={options.find((o) => o.value === storeIcon.type)}
-                options={options}
+              <IconSelect
+                label={`Icon of ${storeIcon.name}`}
+                value={storeIcon.type}
                 onChange={onChangeStoreIconFn(index)}
               />
             </SelectCell>
@@ -182,7 +169,7 @@ function App() {
         ))}
         <SectionCell>
           <button
-            className="bg-blue-50 hover:bg-blue-100 text-black font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline"
+            className="bg-blue-50 hover:bg-blue-100 text-black font-bold py-2 px-4 rounded focus-visible:outline-2"
             type="button"
             onClick={onClickAdd}
           >

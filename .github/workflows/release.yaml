@@ -10,17 +10,23 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v3
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
-          cache: yarn
-      - run: yarn install
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm test
       - run: echo "RELEASE_VERSION=${GITHUB_REF##*/v}" >> $GITHUB_ENV
-      - run: yarn build
-      - run: zip -r -j shopify-favicon-changer.zip ./dist/*
-      - uses: softprops/action-gh-release@v1
+      - run: pnpm build
+      # manifest.json refers to assets/, so the directories must be kept in the zip.
+      - run: zip -r ../shopify-favicon-changer.zip .
+        working-directory: dist
+      - uses: softprops/action-gh-release@v3
         if: startsWith(github.ref, 'refs/tags/')
         with:
           files: |

@@ -1,27 +1,14 @@
-import { icons } from '@/icons';
-import { getStore } from '@/store';
+import { watchFavicon } from '@/favicon';
 
 const getStoreName = () => {
   const url = new URL(location.href);
   return url.pathname.split('/')[2];
 };
 
-const main = async () => {
-  const store = await getStore();
+watchFavicon((store) => {
   const storeName = getStoreName();
-  const storeIcon =
+  return (
     store.storeIcons.find((icon) => icon.name === storeName)?.type ??
-    store.adminDefaultIcon;
-  if (storeIcon === 'DEFAULT') {
-    return;
-  }
-
-  const iconLink = icons.get(storeIcon);
-  const link = document.querySelector("link[rel~='icon']");
-  if (link instanceof HTMLLinkElement && iconLink) {
-    link.href = chrome.runtime.getURL(iconLink);
-  }
-};
-
-const observer = new MutationObserver(() => main());
-observer.observe(document.body, { childList: true, subtree: true });
+    store.adminDefaultIcon
+  );
+});
